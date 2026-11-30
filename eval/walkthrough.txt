@@ -1,0 +1,21 @@
+take the tin lamp
+go north
+go east
+take the brass key
+go west
+go north
+use the brass key on the door
+go north
+take the silver locket
+take the flask of lamp oil
+go south
+go west
+sell the silver locket
+buy the iron key
+buy the tinderbox
+go east
+go east
+use the iron key on the grate
+go up
+pour the lamp oil into the beacon
+light the beacon with the tinderbox

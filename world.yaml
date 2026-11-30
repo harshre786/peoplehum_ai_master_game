@@ -1,0 +1,102 @@
+# The Tidewatch Light — world definition.
+# Loaded at startup (FR-1). Nothing about rooms, items or prices is hard-coded in the engine.
+# Prose rules that this file cannot express live in RULES.md and are encoded as data in mechanics.yaml.
+
+title: The Tidewatch Light
+intro: >
+  Fog has swallowed Gull's Rest. The great lamp atop the Tidewatch lighthouse has gone dark,
+  and somewhere out on the black water the evening ferry is feeling its way home blind.
+  You wake in the old boathouse at the foot of the cliffs. Someone has to light the beacon.
+
+start:
+  room: boathouse
+  health: 10
+  coins: 5
+  inventory: []
+  flags: {}
+
+rooms:
+  boathouse:
+    name: Leaky Boathouse
+    description: Salt-stiff nets hang from the rafters and seawater laps through the floorboards. A path climbs north into the fog.
+    exits: { north: cliff_path }
+    items: [rope, tin_lamp, glass_lamp, anchor]
+
+  cliff_path:
+    name: Windy Cliff Path
+    description: A narrow path clings to the cliff above the surf. It runs south to the boathouse and north towards a cobbled courtyard. A slick stair drops east into a sea cave.
+    exits: { south: boathouse, north: courtyard, east: tide_cave }
+    items: [spyglass]
+
+  tide_cave:
+    name: Tide Cave
+    description: Waist-deep, freezing water swirls around barnacled rocks. Something glints on a ledge. The only way out is back west.
+    exits: { west: cliff_path }
+    items: [brass_key]
+
+  courtyard:
+    name: Cobbled Courtyard
+    description: Gulls squabble on the cobbles of a small courtyard. A chandlery's lit window glows to the west, a keeper's cottage stands to the north, and the lighthouse door is east. The cliff path runs south.
+    exits: { south: cliff_path, west: chandlery, north: cottage, east: lighthouse_foyer }
+    locked: { north: brass_key }
+    items: [sea_biscuit]
+
+  chandlery:
+    name: Pim's Chandlery
+    description: Shelves of rope, wax and tinned fish crowd a warm little shop. A brass bell hangs over the counter. The door leads back east.
+    exits: { east: courtyard }
+    items: []
+
+  cottage:
+    name: Keeper's Cottage
+    description: A tidy, dusty cottage. A cold hearth, a rocking chair, and a sea chest with its lid thrown open. The door leads south.
+    exits: { south: courtyard }
+    items: [silver_locket, oil_flask]
+
+  lighthouse_foyer:
+    name: Lighthouse Foyer
+    description: A round stone room at the base of the tower. An iron spiral stair winds up into darkness behind a locked grate. The courtyard is back west.
+    exits: { west: courtyard, up: lantern_room }
+    locked: { up: iron_key }
+    items: []
+
+  lantern_room:
+    name: Lantern Room
+    description: Wind howls around the glass gallery at the top of the tower. In the centre sits the great beacon, cold and dark. The stair leads down.
+    exits: { down: lighthouse_foyer }
+    items: [beacon]
+
+items:
+  rope:          { name: coil of rope,   portable: true,  value: 2, aliases: [rope, coil], description: A long coil of tarred rope, stiff with salt. }
+  tin_lamp:      { name: tin lamp,       portable: true,  value: 2, aliases: [lamp, tin lamp], description: A dented tin lamp with no oil in it. }
+  glass_lamp:    { name: glass lamp,     portable: true,  value: 2, aliases: [lamp, glass lamp], description: A delicate glass lamp, cracked and empty. }
+  anchor:        { name: rusty anchor,   portable: false, aliases: [anchor], description: A rusted ship's anchor, far too heavy to lift. }
+  spyglass:      { name: spyglass,       portable: true,  value: 4, aliases: [spyglass, telescope], description: A brass spyglass. Through the fog you can just make out a faint ferry light. }
+  brass_key:     { name: brass key,      portable: true,  value: 1, aliases: [brass key, key], description: A small brass key stamped with a cottage. }
+  sea_biscuit:   { name: sea biscuit,    portable: true,  value: 1, aliases: [biscuit, sea biscuit, food], description: A hard, salty ship's biscuit. Filling, if you have the teeth for it. }
+  silver_locket: { name: silver locket,  portable: true,  value: 6, aliases: [locket, silver locket], description: A tarnished silver locket with a tiny painted ship inside. }
+  oil_flask:     { name: flask of lamp oil, portable: true, value: 2, aliases: [oil, flask, oil flask, lamp oil], description: A stoppered flask of thick lamp oil. }
+  iron_key:      { name: iron key,       portable: true,  aliases: [iron key, key], description: A heavy iron key, black with age. }
+  tinderbox:     { name: tinderbox,      portable: true,  aliases: [tinderbox, tinder, matches, flint], description: A tin tinderbox with flint, steel and dry char-cloth. }
+  beacon:        { name: great beacon,   portable: false, aliases: [beacon, lamp, great lamp, light, lantern], description: The great beacon of the Tidewatch. Its oil reservoir is bone dry. }
+
+shopkeeper:
+  id: pim
+  name: Pim Larkspur
+  room: chandlery
+  aliases: [pim, shopkeeper, keeper, merchant, larkspur, him, her, them]
+  personality: Cheerful, chatty and fond of weather sayings. Proud of fair prices and never gives discounts, credit or freebies, however nicely asked.
+  stock: { iron_key: 4, tinderbox: 3 }   # item: price in coins
+  buys_at: half price, rounded down       # sells to the shop earn floor(value / 2)
+  gossip:                                 # optional canned lines for mock mode and the guard fallback
+    - keywords: [beacon, lighthouse, lamp, ferry, tower, fog]
+      line: 'Pim peers out at the fog. "That beacon wants two things, my friend: something to drink and something to wake it. Oil and flame."'
+    - keywords: [key, cottage, cave]
+      line: 'Pim taps their nose. "The old keeper was forever dropping things down in the tide cave. Mind the cold if you go looking."'
+    - keywords: [weather, how are]
+      line: '"Red sky at night, sailor''s delight, but this fog is nobody''s delight," Pim says with a chuckle.'
+
+win:
+  room: lantern_room
+  requires: { flag: beacon_lit }
+  message: The beacon roars into golden light. Far out in the fog, a ferry horn answers — once, twice — and turns for home.

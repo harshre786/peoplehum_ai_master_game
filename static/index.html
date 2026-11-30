@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Tidewatch Light</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='%23e9b44c'/></svg>">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="sun-orb"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="wave-row">
+      <svg class="wave w1" viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440 80 L0 80 Z" fill="currentColor"/></svg>
+      <svg class="wave w2" viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0,50 C320,10 640,70 960,30 C1120,10 1300,60 1440,50 L1440 80 L0 80 Z" fill="currentColor"/></svg>
+    </div>
+    <!-- Confetti canvas for win screen -->
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="lighthouse" viewBox="0 0 40 40" aria-hidden="true">
+        <path class="ray" d="M20 11 L40 3 V19 Z"/><path class="ray" d="M20 11 L0 3 V19 Z"/>
+        <path d="M15 36 L17 15 H23 L25 36 Z" fill="#e8e1cf"/><path d="M16.4 22 H23.6 L24 27 H16 Z" fill="#c4685c"/>
+        <rect x="16" y="8" width="8" height="7" rx="1" class="lamp"/><path d="M15 8 L20 3 L25 8 Z" fill="#c4685c"/>
+        <rect x="9" y="36" width="22" height="3" rx="1.5" fill="#5d7084"/>
+      </svg>
+      <div>
+        <h1 id="title">The Tidewatch Light</h1>
+        <p class="tagline">A text adventure in plain words</p>
+      </div>
+      <span id="model-badge" class="badge" title="Which storyteller is running"></span>
+    </div>
+    <nav class="controls" aria-label="Game controls">
+      <button id="btn-hint" type="button">Hint</button>
+      <button id="btn-new" type="button">New game</button>
+      <button id="btn-save" type="button">Save</button>
+      <button id="btn-load" type="button">Load</button>
+      <button id="btn-calm" type="button" aria-pressed="false" title="Turn motion effects off">Calm mode</button>
+      <button id="btn-debug" type="button" aria-pressed="false" aria-controls="debug">Debug</button>
+    </nav>
+  </header>
+
+  <main class="layout" id="layout">
+    <section class="story-col" aria-label="Story">
+      <div id="story" class="story" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+
+      <div id="thinking" class="thinking" hidden>
+        <span class="orb" aria-hidden="true"></span>
+        <span>The storyteller is thinking<span class="dots" aria-hidden="true"></span></span>
+        <span id="elapsed" class="elapsed">0.0s</span>
+      </div>
+
+      <div id="quick" class="quick" aria-label="Suggested commands"></div>
+
+      <form id="form" class="command" autocomplete="off">
+        <label for="input" id="input-label">What do you do?</label>
+        <div class="command-row">
+          <span class="prompt" aria-hidden="true">›</span>
+          <input id="input" name="input" type="text" maxlength="500" placeholder="e.g. take the rope and head north">
+          <button id="send" type="submit">Send</button>
+        </div>
+        <p class="keys">Enter to send · ↑ ↓ for earlier commands · Esc closes panels</p>
+      </form>
+    </section>
+
+    <aside class="side" aria-label="Game state">
+      <section class="card room-card">
+        <p class="eyebrow">You are in</p>
+        <h2 id="room-name">…</h2>
+        <h3>Exits</h3>
+        <ul id="exits" class="chips"></ul>
+        <h3>Here</h3>
+        <ul id="here" class="chips"></ul>
+        <div id="shop" hidden>
+          <h3 id="shop-title">Shop</h3>
+          <ul id="stock" class="stock"></ul>
+        </div>
+      </section>
+      <section class="card">
+        <div class="row-between"><h3>Inventory</h3><span id="inv-count" class="count">0 / 5</span></div>
+        <ul id="inventory" class="slots"></ul>
+      </section>
+      <section class="card vitals">
+        <div class="row-between"><h3 id="health-label">Health</h3><span id="health-num" class="count"></span></div>
+        <div id="health" class="health" role="meter" aria-labelledby="health-label" aria-valuemin="0"></div>
+        <div class="row-between stat"><h3>Coins</h3><span class="coins"><span class="coin" aria-hidden="true"></span><strong id="coins">0</strong></span></div>
+        <div class="row-between stat"><h3>Status</h3><span id="status" class="status">…</span></div>
+      </section>
+    </aside>
+
+    <aside id="debug" class="debug" aria-label="Debug panel" hidden>
+      <div class="row-between debug-head">
+        <h2>Debug</h2>
+        <button id="debug-close" type="button" aria-label="Close debug panel">✕</button>
+      </div>
+      <p class="debug-note">Newest turn first: raw model output, parsed actions, verdicts and timings.</p>
+      <div id="debug-list"></div>
+    </aside>
+  </main>
+
+  <dialog id="dlg-save" aria-labelledby="save-title">
+    <form method="dialog" id="save-form">
+      <h2 id="save-title">Save your game</h2>
+      <label for="slot">Save name</label>
+      <input id="slot" type="text" maxlength="40" pattern="[\w .\-]{1,40}" required>
+      <div class="dlg-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-load" aria-labelledby="load-title">
+    <h2 id="load-title">Load a saved game</h2>
+    <ul id="save-list" class="save-list"></ul>
+    <div class="dlg-actions"><button type="button" data-close>Close</button></div>
+  </dialog>
+
+  <dialog id="dlg-confirm" aria-labelledby="confirm-text">
+    <p id="confirm-text">Start a new game? Unsaved progress will be lost.</p>
+    <div class="dlg-actions"><button type="button" data-close>Keep playing</button><button type="button" class="primary" id="confirm-yes">Start new game</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

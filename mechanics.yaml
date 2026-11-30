@@ -1,0 +1,47 @@
+# Encodes the prose rules of RULES.md that world.yaml cannot express, as data.
+# The engine reads this file; changing a rule here changes the game, never the code.
+# If you replace world.yaml with another starter kit, update this file to match its RULES.md.
+
+inventory_limit: 5
+health: { min: 0, max: 10 }
+
+locks:
+  key_consumed: false   # RULES.md §1: the key stays in your inventory after unlocking
+  auto_unlock: false    # RULES.md §1: walking into a locked exit does not unlock it; you must `use` the key
+
+trading:
+  sell_ratio: 0.5       # shop buys at half price, rounded down
+  # Price used when selling an item: the shop's listed price if it has one, else the item's `value`.
+  # Items with no price and no value cannot be sold.
+
+# Room effects. on_enter fires every time the player arrives in the room.
+room_effects:
+  tide_cave:
+    on_enter: { health: -2, message: The freezing water bites at you. You lose 2 health. }
+
+# What `use <item> [on <target>]` does. First matching entry wins.
+# Fields: target (item id or null = any), room, requires_flags, forbids_flags,
+#         sets_flags, consumes (item ids), health (delta), message, fail_reason.
+item_uses:
+  sea_biscuit:
+    - health: 3
+      consumes: [sea_biscuit]
+      message: You crunch through the sea biscuit. Warmth spreads through you (+3 health).
+  oil_flask:
+    - target: beacon
+      room: lantern_room
+      forbids_flags: [beacon_fueled]
+      sets_flags: [beacon_fueled]
+      consumes: [oil_flask]
+      message: You pour the thick oil into the beacon's reservoir. The wick drinks it in.
+  tinderbox:
+    - target: beacon
+      room: lantern_room
+      requires_flags: [beacon_fueled]
+      sets_flags: [beacon_lit]
+      consumes: [tinderbox]
+      message: You strike flint on steel. A spark catches the oiled wick.
+      fail_reason: beacon_not_fueled
+      fail_message: You strike a spark, but the wick is bone dry. The beacon needs fuel before it will light.
+  spyglass:
+    - message: You raise the spyglass. Far out in the fog, a tiny ferry light wavers, lost.
