@@ -2,7 +2,7 @@
 
 A text adventure driven by a local AI model. Type anything — the model parses your words, but **code enforces every rule**.
 
-**Demo:** [Watch on Google Drive](https://drive.google.com/)
+**Demo:** [Watch on Google Drive](https://drive.google.com/file/d/1CFusIn0noEh-_eTF_KgSASs8cKybyK7n/view?usp=sharing)
 
 ## Setup
 
