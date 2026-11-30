@@ -4,6 +4,8 @@ A text adventure driven by a local AI model. Type anything — the model parses 
 
 **Demo:** [Watch on Google Drive](https://drive.google.com/file/d/1CFusIn0noEh-_eTF_KgSASs8cKybyK7n/view?usp=sharing)
 
+<img width="1887" height="833" alt="image" src="https://github.com/user-attachments/assets/c543117b-cf79-485c-9a40-0166da365e26" />
+
 ## Setup
 
 Requires Python 3.10+ and [Ollama](https://ollama.com).
